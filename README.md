@@ -1,4 +1,4 @@
-# Peter Bonos’s record collection
+# Peter Bonos Virtual Record Store
 
 [Browse the gallery](https://peterbonos-bot.github.io/pb-record_collection/).
 
