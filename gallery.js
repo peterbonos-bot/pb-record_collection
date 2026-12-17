@@ -1,5 +1,9 @@
 "use strict";
 
+const catalogRoot = document.currentScript.dataset.catalogRoot || document.baseURI;
+const recordFeed = "https://peterbonos.com/records/records.js";
+const recordArtRoot = "https://peterbonos-bot.github.io/keith-terry-records/";
+
 const search = document.querySelector("#search");
 const sort = document.querySelector("#sort");
 const format = document.querySelector("#format");
@@ -110,42 +114,83 @@ function render() {
     (!media.value || record.media === media.value) &&
     (!genre.value || record.genres.includes(genre.value)) &&
     terms.every(term => record.searchText.includes(term)));
-  if (sort.value !== "inventory") {
-    const key = sort.value;
-    visible.sort((a, b) => collator.compare(a[key], b[key]) || a.id - b.id);
-  }
+  const key = sort.value;
+  visible.sort((a, b) => collator.compare(a[key], b[key]) || a.id - b.id);
   records.replaceChildren(...visible.map(makeCard));
   updateSelection();
   statusLine.textContent = visible.length === 0 ? "No matching records." :
     `${visible.length} ${visible.length === 1 ? "record" : "records"}`;
 }
 
+async function fetchCatalog(url, asText = false) {
+  const response = await fetch(url, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`Catalog request returned ${response.status}`);
+  return asText ? response.text() : response.json();
+}
+
+function loadListedRecords(feed) {
+  // The collection site publishes a JSON array wrapped in a window assignment.
+  const json = feed.match(/^\s*window\.RECORDS\s*=\s*(\[[\s\S]*\])\s*;?\s*$/)?.[1];
+  if (!json) throw new Error("Unexpected record feed format");
+
+  return JSON.parse(json).flatMap(record => {
+    const listingId = record.discogs_sale_url?.match(/^https:\/\/www\.discogs\.com\/sell\/item\/(\d+)\/?$/)?.[1];
+    if (!listingId) return [];
+
+    const format = /^(?:HD)?CD$/i.test(record.format || "") ? "CD" : "Vinyl";
+    return [{
+      id: Number(listingId),
+      artist: record.artist,
+      title: record.title,
+      catalog: record.catalog,
+      format,
+      media: record.format || "LP",
+      genres: record.genre ? [record.genre] : [],
+      listing: record.discogs_sale_url,
+      source: record.url,
+      file: record.cover ? new URL(record.cover, recordArtRoot).href : "",
+      width: 300,
+      height: 300,
+      price: record.discogs_sale_price,
+      featured: record.featured,
+    }];
+  });
+}
+
 async function loadCollection() {
   try {
-    const [response, metadata] = await Promise.all([
-      fetch("covers.json?v=2", { cache: "no-cache" }),
-      fetch("listing-details.json?v=3", { cache: "no-cache" }),
+    const [data, listingDetails, feed] = await Promise.all([
+      fetchCatalog(new URL("covers.json?v=2", catalogRoot)),
+      fetchCatalog(new URL("listing-details.json?v=3", catalogRoot)),
+      fetchCatalog(recordFeed, true),
     ]);
-    if (!response.ok) throw new Error(`Catalog returned ${response.status}`);
-    if (!metadata.ok) throw new Error(`Metadata returned ${metadata.status}`);
-    const data = await response.json();
-    const listingDetails = await metadata.json();
-    inventory = data.map(record => ({
+    const catalogRecords = data.map(record => ({
       ...record,
       genres: [],
       ...listingDetails[record.id],
-      searchText: normalize(`${record.artist} ${record.title} ${record.catalog}`),
+      file: record.file ? new URL(record.file, catalogRoot).href : "",
     }));
+    const listedRecords = loadListedRecords(feed);
+    // Deduplicate the same Discogs listing while keeping distinct copies.
+    const byListing = new Map([...listedRecords, ...catalogRecords].map(record => [record.id, record]));
+    inventory = [...byListing.values()].map(record => ({
+      ...record,
+      searchText: normalize([record.artist, record.title, record.catalog, ...record.genres].filter(Boolean).join(" ")),
+    }));
+
     selected = new Set(inventory.filter(record => selected.has(record.id)).map(record => record.id));
     const genres = new Set(inventory.flatMap(record => record.genres));
     for (const value of [...genres].sort(collator.compare)) genre.add(new Option(value, value));
     updateMediaOptions();
-    const selections = inventory.filter(record => record.format === "Vinyl" && record.file).slice(0, 3);
-    featured.replaceChildren(...selections.map(record => coverImage(record, false)));
+    const picks = [
+      ...catalogRecords.filter(record => record.format === "Vinyl" && record.file).slice(0, 2),
+      ...listedRecords.filter(record => record.featured && record.file).slice(0, 1),
+    ];
+    featured.replaceChildren(...picks.map(record => coverImage(record, false)));
     render();
   } catch (error) {
     console.error(error);
-    statusLine.textContent = "The collection could not be loaded.";
+    statusLine.textContent = "The collection could not be loaded. Refresh the page or browse on Discogs.";
   }
 }
 
