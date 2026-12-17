@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Shop vinyl, CDs, and cassettes at Moments Last.">
 <title>Moments Last Virtual Record Store</title>
-<script src="gallery.js?v=4" defer></script>
+<script src="gallery.js?v=5" defer></script>
 <style>
 :root {
   color-scheme: dark;
@@ -51,7 +51,9 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .toolbar label { display: block; margin-bottom: .25rem; color: var(--muted); }
 input, select, textarea { width: 100%; min-height: 2.7rem; padding: .6rem; background: var(--paper); color: var(--ink); border: 1px solid #697581; border-radius: 5px; font: inherit; }
 input::placeholder { color: var(--muted); }
-#status { color: var(--muted); }
+#status, #bin-note { color: var(--muted); }
+.bin-filter { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; padding-inline: .35rem; }
+.bin-filter input { width: 1.15rem; min-height: 0; height: 1.15rem; accent-color: var(--teal); }
 .request-actions { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; margin: .8rem 0; }
 .request-actions button, .request-actions a, .request-toggle, .remove-request, .store-button, .sale-link {
   display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: .45rem .75rem; border: 1px solid #8db3a8; border-radius: 5px;
@@ -88,6 +90,7 @@ dialog::backdrop { background: #000c; }
 </header>
 <nav class="store-nav" aria-label="Store">
   <a href="#catalog">Browse records</a>
+  <a href="?bin=5#catalog">$5 bin</a>
   <a href="https://www.discogs.com/seller/moments_last/profile">Shop on Discogs</a>
 </nav>
 <main class="wrap">
@@ -112,10 +115,12 @@ dialog::backdrop { background: #000c; }
     </div>
     <div class="request-actions">
       <button id="view-all" type="button">View All Records</button>
+      <label class="bin-filter"><input id="price-bin" type="checkbox">$5 bin</label>
       <button id="select-visible" type="button" disabled>Select results</button>
       <button id="open-requests" type="button">View My Requests (0)</button>
       <a href="https://www.discogs.com/seller/moments_last/profile">Discogs storefront</a>
     </div>
+    <p id="bin-note" hidden>LPs $5 or less when requested here. Prices as marked.</p>
     <p id="status" role="status">Loading records…</p>
     <ul class="records" id="records"></ul>
     <noscript>Enable JavaScript to browse the cover gallery.</noscript>
