@@ -26,6 +26,39 @@ const copy = document.querySelector("#copy-request");
 const download = document.querySelector("#download-request");
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const selectionKey = "pb-record-requests-v1";
+// Direct-request prices for the copies selected for the $5 bin.
+const binCopies = new Map([
+  [4424895027, {}],
+  [4424897130, {}],
+  [4499379852, {}],
+  [4424898360, { price: 2, note: "This copy has a locked groove." }],
+  [4424901906, { title: "Noël", catalog: "VSD 79230" }],
+  [4424903499, {}],
+]);
+const requestOnlyBin = [
+  { id: -1, artist: "P.D.Q. Bach", title: "Black Forest Bluegrass" },
+  { id: -2, artist: "The Louisville Orchestra / Jorge Mester", title: "Three Views from The Open Window", catalog: "LS-691" },
+  { id: -3, artist: "Leonard Bernstein / New York Philharmonic", title: "Mahler: Symphony No. 1", catalog: "M 31834" },
+];
+const binFilter = document.querySelector("#price-bin");
+const binNote = document.querySelector("#bin-note");
+binFilter.checked = new URL(location.href).searchParams.get("bin") === "5";
+
+function syncBinUrl() {
+  const url = new URL(location.href);
+  if (binFilter.checked) url.searchParams.set("bin", "5");
+  else url.searchParams.delete("bin");
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
+}
+
+function listingLabel(record) {
+  if (record.inBin && record.discogsPrice !== record.price) {
+    return Number.isFinite(record.discogsPrice)
+      ? `Discogs · ${dollars.format(record.discogsPrice)}`
+      : "View Discogs price";
+  }
+  return "View Discogs listing";
+}
 let selected = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem(selectionKey));
@@ -59,8 +92,13 @@ function showCover(record) {
   note.hidden = !record.note;
   const listing = detail.querySelector(".detail-listing");
   listing.hidden = !record.listing;
-  if (record.listing) listing.href = record.listing;
-  detail.querySelector(".detail-source").href = record.source;
+  if (record.listing) {
+    listing.href = record.listing;
+    listing.textContent = listingLabel(record);
+  }
+  const source = detail.querySelector(".detail-source");
+  source.hidden = !record.source;
+  if (record.source) source.href = record.source;
   detail.showModal();
 }
 
@@ -75,13 +113,13 @@ function makeCard(record) {
     artwork.append(coverImage(record, true));
     artwork.addEventListener("click", () => showCover(record));
   } else {
-    if (record.listing) {
+    if (record.listing && !record.inBin) {
       const link = document.createElement("a");
       link.href = record.listing;
-      link.textContent = "Discogs listing";
+      link.textContent = listingLabel(record);
       artwork.append(link);
     } else {
-      artwork.textContent = "Cover pending";
+      artwork.textContent = record.media || record.format;
     }
   }
   const title = document.createElement("h2");
@@ -97,12 +135,18 @@ function makeCard(record) {
   toggle.dataset.requestId = record.id;
   toggle.setAttribute("aria-label", `Request ${record.title}`);
   toggle.addEventListener("click", () => changeSelection([record], !selected.has(record.id)));
-  card.append(artwork, title, artist, info, toggle);
+  card.append(artwork, title, artist, info);
+  if (record.inBin && record.note) {
+    const note = document.createElement("p");
+    note.textContent = record.note;
+    card.append(note);
+  }
+  card.append(toggle);
   if (record.listing) {
     const link = document.createElement("a");
     link.className = "sale-link";
     link.href = record.listing;
-    link.textContent = "View Discogs listing";
+    link.textContent = listingLabel(record);
     card.append(link);
   }
   return card;
@@ -110,7 +154,9 @@ function makeCard(record) {
 
 function render() {
   const terms = search.value.trim().split(/\s+/).map(normalize).filter(Boolean);
-  visible = inventory.filter(record => (!format.value || record.format === format.value) &&
+  binNote.hidden = !binFilter.checked;
+  visible = inventory.filter(record => (!binFilter.checked || record.inBin) &&
+    (!format.value || record.format === format.value) &&
     (!media.value || record.media === media.value) &&
     (!genre.value || record.genres.includes(genre.value)) &&
     terms.every(term => record.searchText.includes(term)));
@@ -173,6 +219,17 @@ async function loadCollection() {
     const listedRecords = loadListedRecords(feed);
     // Deduplicate the same Discogs listing while keeping distinct copies.
     const byListing = new Map([...listedRecords, ...catalogRecords].map(record => [record.id, record]));
+    for (const [id, overrides] of binCopies) {
+      const record = byListing.get(id);
+      if (record) byListing.set(id, {
+        ...record, inBin: true, discogsPrice: record.price, price: 5, ...overrides,
+      });
+    }
+    for (const copy of requestOnlyBin) {
+      byListing.set(copy.id, {
+        ...copy, inBin: true, price: 5, format: "Vinyl", media: "LP", genres: ["Classical/New Music"],
+      });
+    }
     inventory = [...byListing.values()].map(record => ({
       ...record,
       searchText: normalize([record.artist, record.title, record.catalog, ...record.genres].filter(Boolean).join(" ")),
@@ -226,7 +283,11 @@ function updateSelection() {
 }
 
 function requestText(list, total) {
-  const lines = list.map(record => `- ${record.artist} — ${record.title} (${record.media || record.format}) — ${typeof record.price === "number" ? dollars.format(record.price) : "Price on request"}\n  ${record.listing}`);
+  const lines = list.map(record => {
+    const price = typeof record.price === "number" ? dollars.format(record.price) : "Price on request";
+    const link = record.listing || record.source;
+    return `- ${record.artist} — ${record.title} (${record.media || record.format}) — ${price}${link ? `\n  ${link}` : ""}`;
+  });
   return ["Hi Peter, I’d like to request these records:", ...lines, `Estimated merchandise subtotal: ${total}`,
     `Delivery preference: ${fulfillment.value}`, noteField.value.trim()].filter(Boolean).join("\n\n");
 }
@@ -282,10 +343,16 @@ function renderRequests() {
 search.addEventListener("input", render);
 sort.addEventListener("change", render);
 genre.addEventListener("change", render);
+binFilter.addEventListener("change", () => {
+  syncBinUrl();
+  render();
+});
 media.addEventListener("change", render);
 format.addEventListener("change", () => { updateMediaOptions(); render(); });
 document.querySelector("#view-all").addEventListener("click", () => {
   search.value = "";
+  binFilter.checked = false;
+  syncBinUrl();
   format.value = "";
   media.value = "";
   genre.value = "";
