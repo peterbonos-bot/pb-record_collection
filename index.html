@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Shop vinyl, CDs, and cassettes from Peter Bonos and Keith Terry.">
+<meta name="description" content="Shop vinyl, CDs, and cassettes at Moments Last.">
 <title>Moments Last Virtual Record Store</title>
-<script src="gallery.js?v=3" defer></script>
+<script src="gallery.js?v=4" defer></script>
 <style>
 :root {
   color-scheme: dark;
@@ -32,19 +32,19 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .wrap { padding: 1.75rem 6vw 4rem; }
 .collection-panel { margin: 0 0 2rem; }
 .collection-panel h2 { margin: 0 0 .8rem; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.2; }
-.featured, .keith-picks, .records { display: grid; gap: .8rem; }
+.featured, .records { display: grid; gap: .8rem; }
 .featured { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 34rem); margin-bottom: 1rem; }
 .featured:empty { display: none; }
 .featured img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: var(--card); }
-.keith-picks, .records { list-style: none; padding: 0; margin: .8rem 0 1.2rem; }
-.keith-picks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); max-width: 55rem; }
+.records { list-style: none; padding: 0; margin: .8rem 0 1.2rem; }
+
 .records { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
-.record, .keith-picks li { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: .75rem; }
-.record h2, .keith-picks h3 { margin: .55rem 0 .2rem; font-size: 1.12rem; line-height: 1.25; }
-.record p, .keith-picks p { margin: 0; color: var(--muted); font-size: .9rem; }
-.artwork, .keith-cover { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: .35rem; border: 0; background: linear-gradient(135deg, #302926, #253638); color: var(--muted); }
+.record { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: .75rem; }
+.record h2 { margin: .55rem 0 .2rem; font-size: 1.12rem; line-height: 1.25; }
+.record p { margin: 0; color: var(--muted); font-size: .9rem; }
+.artwork { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: .35rem; border: 0; background: linear-gradient(135deg, #302926, #253638); color: var(--muted); }
 .artwork:is(button) { cursor: zoom-in; }
-.artwork img, .keith-cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.artwork img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .toolbar { display: flex; flex-wrap: wrap; gap: .65rem; padding: .9rem; background: var(--card); border: 1px solid var(--line); border-radius: 7px; }
 .toolbar > div { flex: 1 1 8rem; }
 .toolbar > .search-field { flex: 2 1 15rem; }
@@ -73,7 +73,7 @@ dialog::backdrop { background: #000c; }
 #request-items { list-style: none; padding: 0; }
 #request-items li { display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
 @media (min-width: 30rem) and (max-width: 38rem) {
-  .records, .keith-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .records { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
 </head>
@@ -83,22 +83,16 @@ dialog::backdrop { background: #000c; }
   <div class="hero-copy">
     <h3 id="page-title">Moments last</h3>
     <h4>Virtual record store</h4>
-    <p>Vinyl, CDs, and cassettes from the collections of Peter Bonos and Keith Terry.</p>
+    <p>Shop vinyl, CDs, and cassettes.</p>
   </div>
 </header>
 <nav class="store-nav" aria-label="Store">
-  <a href="#peter">Peter’s collection</a>
-  <a href="#keith">Keith’s collection</a>
+  <a href="#catalog">Browse records</a>
   <a href="https://www.discogs.com/seller/moments_last/profile">Shop on Discogs</a>
 </nav>
 <main class="wrap">
-  <section id="keith" class="collection-panel" aria-labelledby="keith-heading"><h2 id="keith-heading">Keith Terry’s collection</h2><ul class="keith-picks">
-<li><div class="keith-cover"><img src="https://peterbonos-bot.github.io/keith-terry-records/covers/10595158.jpg" alt="" loading="lazy"></div><h3>At Fillmore</h3><p>Miles Davis</p><a class="sale-link" href="https://www.discogs.com/sell/item/4413288897">View on Discogs</a></li>
-<li><div class="keith-cover"><img src="https://peterbonos-bot.github.io/keith-terry-records/covers/4003528.jpg" alt="" loading="lazy"></div><h3>Mercy, Mercy, Mercy! Live at the Club</h3><p>Cannonball Adderley Quintet</p><a class="sale-link" href="https://www.discogs.com/sell/item/4413245601">View on Discogs</a></li>
-<li><div class="keith-cover"><img src="https://peterbonos-bot.github.io/keith-terry-records/covers/498592.jpg" alt="" loading="lazy"></div><h3>Pictures</h3><p>Jack DeJohnette</p><a class="sale-link" href="https://www.discogs.com/sell/item/4418530047">View on Discogs</a></li>
-</ul><a href="https://peterbonos.com/records/" class="store-button">Shop Keith’s full catalog</a></section>
-  <section id="peter" class="collection-panel" aria-labelledby="peter-heading">
-    <h2 id="peter-heading">Peter Bonos’s collection</h2>
+  <section id="catalog" class="collection-panel" aria-labelledby="catalog-heading">
+    <h2 id="catalog-heading">Browse the collection</h2>
     <div id="featured" class="featured" aria-hidden="true"></div>
     <div class="toolbar">
       <div class="search-field">
@@ -113,14 +107,14 @@ dialog::backdrop { background: #000c; }
       <div><label for="genre">Genre</label><select id="genre"><option value="">All genres</option></select></div>
       <div class="sort-field">
         <label for="sort">Sort by</label>
-        <select id="sort"><option value="inventory">Default order</option><option value="artist">Artist</option><option value="title">Title</option></select>
+        <select id="sort"><option value="artist">Artist A–Z</option><option value="title">Title A–Z</option></select>
       </div>
     </div>
     <div class="request-actions">
       <button id="view-all" type="button">View All Records</button>
       <button id="select-visible" type="button" disabled>Select results</button>
       <button id="open-requests" type="button">View My Requests (0)</button>
-      <a href="https://www.discogs.com/seller/moments_last/profile">Discogs storefront (shared)</a>
+      <a href="https://www.discogs.com/seller/moments_last/profile">Discogs storefront</a>
     </div>
     <p id="status" role="status">Loading records…</p>
     <ul class="records" id="records"></ul>
