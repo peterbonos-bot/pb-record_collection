@@ -18,12 +18,13 @@
   --line: #303844;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, var(--paper), #162426); color: var(--ink); font: 1rem/1.5 Georgia, serif; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, var(--paper), #162426); color: var(--ink); font: 1rem/1.5 system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
 a { color: var(--accent); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid #f2bd58; outline-offset: 3px; }
 .hero-art { display: block; width: 100%; height: clamp(120px, 17vw, 220px); object-fit: cover; object-position: center 43%; background: var(--paper); }
 .hero-copy { padding: 1.5rem 6vw 2rem; background: linear-gradient(120deg, #141920, #222832 60%, #172b2c); }
-.hero-copy h1 { margin: .2rem 0; font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.08; }
+.hero-copy h3 { margin: 0; font-size: clamp(1.65rem, 3.5vw, 2.65rem); font-weight: 700; line-height: 1.1; }
+.hero-copy h4 { margin: .35rem 0 0; font-size: clamp(1.1rem, 2vw, 1.45rem); font-weight: 500; line-height: 1.25; }
 .hero-copy p { margin: .65rem 0 0; color: var(--muted); }
 .store-nav { display: flex; gap: .65rem 1.5rem; flex-wrap: wrap; align-items: center; padding: .75rem 6vw; background: #14282a; font: 1rem/1.4 system-ui, sans-serif; }
 .store-nav a { color: var(--ink); text-decoration: none; }
@@ -80,7 +81,8 @@ dialog::backdrop { background: #000c; }
 <header>
   <img class="hero-art" src="https://peterbonos-bot.github.io/keith-terry-records/Jazz%20Records.jpg" alt="Record spines from the Keith Terry collection">
   <div class="hero-copy">
-    <h1 id="page-title">Moments Last Virtual Record Store</h1>
+    <h3 id="page-title">Moments last</h3>
+    <h4>Virtual record store</h4>
     <p>Vinyl, CDs, and cassettes from the collections of Peter Bonos and Keith Terry.</p>
   </div>
 </header>
