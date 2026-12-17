@@ -31,7 +31,7 @@ const binCopies = new Map([
   [4424895027, {}],
   [4424897130, {}],
   [4499379852, {}],
-  [4424898360, { price: 2, note: "This copy has a locked groove." }],
+  [4424898360, { price: 2, note: "F vinyl / VG sleeve. This copy has a locked groove." }],
   [4424901906, { title: "Noël", catalog: "VSD 79230" }],
   [4424903499, {}],
 ]);
@@ -39,6 +39,7 @@ const requestOnlyBin = [
   { id: -1, artist: "P.D.Q. Bach", title: "Black Forest Bluegrass" },
   { id: -2, artist: "The Louisville Orchestra / Jorge Mester", title: "Three Views from The Open Window", catalog: "LS-691" },
   { id: -3, artist: "Leonard Bernstein / New York Philharmonic", title: "Mahler: Symphony No. 1", catalog: "M 31834" },
+  { id: -4, artist: "P.D.Q. Bach", title: "The Wurst of P.D.Q. Bach", price: 2 },
 ];
 const binFilter = document.querySelector("#price-bin");
 const binNote = document.querySelector("#bin-note");
@@ -227,7 +228,7 @@ async function loadCollection() {
     }
     for (const copy of requestOnlyBin) {
       byListing.set(copy.id, {
-        ...copy, inBin: true, price: 5, format: "Vinyl", media: "LP", genres: ["Classical/New Music"],
+        price: 5, ...copy, inBin: true, format: "Vinyl", media: "LP", genres: ["Classical/New Music"],
       });
     }
     inventory = [...byListing.values()].map(record => ({
